@@ -434,7 +434,7 @@ workflow:
       # The native map reads each layer's rows from a GeoArrow parquet file, which
       # holds one geometry family, so points and polygons are persisted separately.
       # A group with none of a branch's geometry is skipped on both the gdf and the
-      # url side, so `groupbykey` drops it and the layer only sees complete pairs.
+      # url side, so the pair keeps the group as a skip.
       - name: Keep groups with event points
         id: event_points_for_map
         task: maybe_skip_df
@@ -461,7 +461,7 @@ workflow:
 
       - name: Combine event points gdf and data url
         id: combine_event_points_gdf_and_url
-        task: groupbykey
+        task: groupbykey_passthrough_skip
         skipif:
           conditions:
             - never
@@ -496,7 +496,7 @@ workflow:
 
       - name: Combine event polygons gdf and data url
         id: combine_event_polygons_gdf_and_url
-        task: groupbykey
+        task: groupbykey_passthrough_skip
         skipif:
           conditions:
             - never
@@ -561,7 +561,6 @@ workflow:
         skipif:
           conditions:
             - never
-          unpack_depth: 1
         partial:
           iterables:
             - ${{ workflow.grouped_events_polygon_layer.return }}
