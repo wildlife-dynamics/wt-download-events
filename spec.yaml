@@ -249,6 +249,8 @@ workflow:
       input_column_name: "event_type"
       colormap: "tab20b"
       output_column_name: "event_type_colormap"
+      no_data_color: null
+      no_data_value: null
       df: ${{ workflow.filter_events.return }}
 
   - title: Group Data
@@ -495,7 +497,7 @@ workflow:
           argvalues: ${{ workflow.event_polygons_for_map.return }}
 
       - name: Combine event polygons gdf and data url
-        id: combine_event_polygons_gdf_and_url
+        id: combine_event_poly_gdf_and_url
         task: groupbykey_passthrough_skip
         skipif:
           conditions:
@@ -551,7 +553,7 @@ workflow:
           tooltip_columns: ["Event Serial", "Event Time", "Event Type", "Reported By"]
         mapvalues:
           argnames: [geodataframe, data_url]
-          argvalues: ${{ workflow.combine_event_polygons_gdf_and_url.return }}
+          argvalues: ${{ workflow.combine_event_poly_gdf_and_url.return }}
 
       # Polygon layer FIRST so points sit visually on top of polygon fills
       # (deck.gl renders later layers above earlier ones).
